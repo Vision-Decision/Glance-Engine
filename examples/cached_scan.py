@@ -18,7 +18,7 @@ a = ap.parse_args()
 
 glance = Glance.tiny() if a.model == "tiny" else Glance.from_pretrained(a.model)
 images = [Image.open(p).convert("RGB") for p in sorted(glob.glob(a.images))]
-scanner = glance.scanner(max_vis=64 if a.model == "tiny" else 640)
+scanner = glance.scanner(max_vis=64 if a.model in ("tiny", "tiny-x") else 640)
 
 # The first call encodes the bank; later calls only run the query. The first query of each new
 # shape also captures CUDA graphs on GPU, so the second round shows steady-state latency.

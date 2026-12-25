@@ -2,6 +2,7 @@
 
     python examples/quickstart.py                    # Glance-4B-preview, needs CUDA
     python examples/quickstart.py --model tiny       # random tiny model on CPU (meaningless answers)
+    python examples/quickstart.py --model Vision-Decision/Glance-X-Lite   # a Glance-X model (box questions only)
 """
 
 import argparse
@@ -22,6 +23,8 @@ questions = [
     YesNo("Is this photo taken outdoors?"),
     Choice("How many giraffes are there?", ["one", "two", "three or more"]),
 ]
+if glance.family == "x":  # Glance-X answers box questions only
+    questions = [Box("the giraffe"), Box("the giraffe on the right"), Box("a tree")]
 glance.ask(image_id, questions)  # first call of a new shape captures CUDA graphs (seconds on GPU)
 t0 = time.perf_counter()
 answers = glance.ask(image_id, questions)
