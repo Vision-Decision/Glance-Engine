@@ -342,8 +342,9 @@ def application(worker, *, timeout=120, queue_limit=256, wait_ms=0.5, max_batch=
         except Unavailable as exc:
             return error(503, "unavailable", str(exc))
         except KeyError as exc:
+            message = str(exc.args[0]) if exc.args else str(exc)  # str(KeyError) quotes the message
             return error(
-                404 if path == "/scan" or "evicted" in str(exc) else 400, "invalid_request", str(exc)
+                404 if path == "/scan" or "evicted" in message else 400, "invalid_request", message
             )
         except (ValueError, TypeError, OSError, Image.DecompressionBombError, OverflowError) as exc:
             return error(400, "invalid_request", str(exc)[:240])

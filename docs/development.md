@@ -26,7 +26,7 @@ ruff check glance_engine tests examples conftest.py
 |---|---|
 | [`tests/test_equivalence_cpu.py`](../tests/test_equivalence_cpu.py) | Runs `python -m scan.test_scan_equivalence`: cached, fresh, query-first and clip scans, packed varlen prefill and the Scanner against the reference forward, tiny FP32 model |
 | [`tests/test_api_tiny.py`](../tests/test_api_tiny.py) | `Glance` on the tiny model: typed answers, cached follow-ups equal fresh answers, broadcast equals one-by-one, eviction, temperatures, Scanner |
-| [`tests/test_serve_tiny.py`](../tests/test_serve_tiny.py) | The real worker behind the aiohttp app: decisions, image-id follow-ups, 404/400 paths, chat completions |
+| [`tests/test_serve_tiny.py`](../tests/test_serve_tiny.py) | The real worker behind the aiohttp app: decisions, image-id follow-ups, 404/400 paths, chat completions, `/encode`, `/scan` (with and without a calibration) and `/score_clips` |
 | [`tests/test_release_format.py`](../tests/test_release_format.py) | Release-format checkpoint mapping and LoRA/head round trip |
 | [`tests/test_questions.py`](../tests/test_questions.py) | Wire format, validation, temperature scaling |
 | [`speed/test_scheduler.py`](../speed/test_scheduler.py), [`speed/test_server.py`](../speed/test_server.py), [`speed/test_w12.py`](../speed/test_w12.py), [`scan/test_bank.py`](../scan/test_bank.py) | Model-free scheduler, transport, W12 codec and bank storage tests |
