@@ -72,10 +72,11 @@ Returns `{"images": [...], "set": {...}, "latency_ms": {...}, "mode", "n"}`. `se
 ```bash
 glance-serve [--model REPO|DIR|CKPT.pt | --tiny] [--host 127.0.0.1] [--port 8002] [--cache-gib 8] \
              [--max-tokens 8192] [--wait-ms 0.5] [--max-batch 64] [--queue-limit 256] [--timeout 120] \
-             [--calib calib.json] [--readout yes|short] [--no-graphs]
+             [--calib calib.json] [--readout yes|short] [--max-vis 96] [--shared-prefill packed|padded] \
+             [--no-group-vision] [--no-graphs]
 ```
 
-One server owns one GPU. It binds to loopback by default and drains accepted requests on shutdown. The HTTP server returns raw head probabilities (no temperature scaling).
+One server owns one GPU. It binds to loopback by default and drains accepted requests on shutdown. The HTTP server returns raw head probabilities (no temperature scaling). `--max-vis` is the visual-token budget per two-frame group of a clip (`/encode`, `/score_clips`); image requests set their own `max_vis` in the body.
 
 ### `POST /v1/decisions`
 

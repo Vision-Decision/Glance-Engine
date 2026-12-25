@@ -41,3 +41,14 @@ def test_relative_links_resolve(doc):
         if path and not (doc.parent / path).exists():
             missing.append(t)
     assert not missing, f"{os.path.relpath(doc, ROOT)}: {missing}"
+
+
+def test_api_doc_lists_every_glance_serve_flag():
+    from glance_engine.serve import build_parser
+
+    text = (ROOT / "docs" / "api.md").read_text()
+    flags = {o for a in build_parser()._actions for o in a.option_strings if o.startswith("--") and o != "--help"}
+    # BooleanOptionalAction adds --x and --no-x; documenting either form is enough.
+    undocumented = {f for f in flags if f not in text and f.replace("--no-", "--") not in text
+                    and f.replace("--", "--no-", 1) not in text}
+    assert not undocumented, f"docs/api.md does not mention {sorted(undocumented)}"
