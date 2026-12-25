@@ -29,6 +29,8 @@ from scan.engine import _sync
 
 class Scanner:
     def __init__(self, eng, max_vis=256, alpha=0.1, q=0.1):
+        if not (0 < alpha < 1 and 0 < q < 1):
+            raise ValueError("alpha and q must be in (0, 1)")
         self.eng, self.max_vis, self.alpha, self.q = eng, max_vis, alpha, q
         self._bank_key, self._bank = None, None
         self._bank_src = None  # the list the bank was built from; holding it keeps its id from being reused
@@ -44,6 +46,8 @@ class Scanner:
 
     def calibrate(self, neg_scans, pos_scans=None, onsets=None):
         """neg_scans: list of per-frame presence-logit arrays from scans without the target (same N distribution)."""
+        if not len(neg_scans):
+            raise ValueError("calibrate needs at least one negative scan")
         self.none_rule = SL.MaxStatByN(self.alpha).fit(neg_scans) if len({len(s) for s in neg_scans}) > 1 else \
             SL.MaxStat(self.alpha).fit(neg_scans)
         self.select_rule = SL.Select(self.q).fit(np.concatenate(neg_scans))
@@ -69,6 +73,10 @@ class Scanner:
     @torch.no_grad()
     def scan(self, query, images, mode="cached", readout="box"):
         """images: PIL images, or clips (lists of PIL frames, time order). readout: box | yes | short."""
+        if mode not in ("cached", "fresh", "query_first"):
+            raise ValueError("mode must be cached, fresh or query_first")
+        if readout not in ("box", "yes", "short"):
+            raise ValueError("readout must be box, yes or short")
         q = self._question(query, readout)
         t0 = time.perf_counter()
         lat = {}

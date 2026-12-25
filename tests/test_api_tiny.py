@@ -80,3 +80,17 @@ def test_scanner_does_not_reuse_a_bank_for_a_new_list(glance, images):
     first = scanner.scan("a dog", [images[0], images[1]])
     other = scanner.scan("a dog", [images[2], images[0]])  # same length, new list object
     assert "encode" in first["latency_ms"] and "encode" in other["latency_ms"]
+
+
+def test_scanner_rejects_invalid_parameters(glance, images):
+    for kw in ({"alpha": 1.0}, {"alpha": 0.0}, {"q": 1.5}):
+        with pytest.raises(ValueError, match="alpha and q"):
+            glance.scanner(max_vis=64, **kw)
+    scanner = glance.scanner(max_vis=64)
+    with pytest.raises(ValueError, match="mode"):
+        scanner.scan("a dog", images, mode="cache")  # used to fall through to the fresh path
+    with pytest.raises(ValueError, match="readout"):
+        scanner.scan("a dog", images, readout="boxes")  # used to fall through to the yes/no block
+    with pytest.raises(ValueError, match="negative scan"):
+        scanner.calibrate([])
+    assert scanner._bank is None  # nothing was encoded

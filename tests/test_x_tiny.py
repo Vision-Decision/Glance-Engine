@@ -217,3 +217,10 @@ def test_calibration_lengths_and_options_are_checked(gx, images):
         scanner.scan("a dog", images[:1])
     with pytest.raises(ValueError, match="distinct"):
         Choice("What is shown?", ["a car", "a car"]).wire()
+
+
+def test_scanner_rejects_invalid_parameters(gx):
+    with pytest.raises(ValueError, match="alpha and q"):
+        gx.scanner(max_vis=64, alpha=1.0)
+    with pytest.raises(ValueError, match="negative scan"):
+        gx.scanner(max_vis=64).calibrate([])

@@ -29,6 +29,7 @@ ruff check glance_engine tests examples conftest.py
 | [`tests/test_serve_tiny.py`](../tests/test_serve_tiny.py) | The real worker behind the aiohttp app: decisions, image-id follow-ups, 404/400 paths, chat completions |
 | [`tests/test_release_format.py`](../tests/test_release_format.py) | Release-format checkpoint mapping and LoRA/head round trip |
 | [`tests/test_questions.py`](../tests/test_questions.py) | Wire format, validation, temperature scaling |
+| [`tests/test_setlevel.py`](../tests/test_setlevel.py) | Conformal quantile ranks and the `alpha` bound of the set-level rules |
 | [`speed/test_scheduler.py`](../speed/test_scheduler.py), [`speed/test_server.py`](../speed/test_server.py), [`speed/test_w12.py`](../speed/test_w12.py), [`scan/test_bank.py`](../scan/test_bank.py) | Model-free scheduler, transport, W12 codec and bank storage tests |
 
 The first run downloads the Qwen3.5-4B config and processor files (a few MB, no weights). On CPU, transformers warns that flash-linear-attention is missing and torch warns that CUDA autocast is disabled; both are expected.

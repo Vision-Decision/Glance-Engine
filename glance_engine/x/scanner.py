@@ -23,6 +23,8 @@ from scan import setlevel as SL
 
 class XScanner:
     def __init__(self, eng, max_vis=640, alpha=0.1, q=0.1, chunk=256):
+        if not (0 < alpha < 1 and 0 < q < 1):
+            raise ValueError("alpha and q must be in (0, 1)")
         self.eng, self.max_vis, self.alpha, self.q, self.chunk = eng, max_vis, alpha, q, chunk
         self._bank_key, self._bank = None, None
         self._bank_src = None  # the list the bank was built from; holding it keeps its id from being reused
@@ -30,6 +32,8 @@ class XScanner:
 
     def calibrate(self, neg_scans, pos_scans=None, onsets=None):
         """neg_scans: per-image presence-logit arrays of scans without the target (as ``scan.api.Scanner``)."""
+        if not len(neg_scans):
+            raise ValueError("calibrate needs at least one negative scan")
         self.none_rule = SL.MaxStatByN(self.alpha).fit(neg_scans) if len({len(s) for s in neg_scans}) > 1 else \
             SL.MaxStat(self.alpha).fit(neg_scans)
         self.select_rule = SL.Select(self.q).fit(np.concatenate(neg_scans))

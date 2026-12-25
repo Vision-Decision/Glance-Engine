@@ -33,6 +33,8 @@ import numpy as np
 
 def conformal_quantile(cal, alpha):
     """ceil((n+1)(1-alpha))-th smallest of cal; +inf if that rank exceeds n (too few calibration points)."""
+    if not 0 < alpha < 1:  # alpha >= 1 gives a rank <= 0, which would index from the end of cal
+        raise ValueError(f"alpha must be in (0, 1), got {alpha}")
     cal = np.sort(np.asarray(cal, dtype=float))
     n = len(cal)
     k = math.ceil((n + 1) * (1 - alpha))
