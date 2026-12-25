@@ -50,7 +50,11 @@ def load(model: str = DEFAULT_MODEL, *, device: str | None = None, fp8: bool = F
 
     ``exact`` (Glance-X only) keeps the LoRA unmerged, the training-time computation.
     """
+    if model in ("tiny", "tiny-x") and (fp8 or w12):
+        raise ValueError("fp8 and w12 weight formats need a real checkpoint on CUDA")
     if model == "tiny":
+        if exact:
+            raise ValueError("exact=True applies to Glance-X models")
         return tiny(device=device or "cpu")
     if model == "tiny-x":
         return tiny_x(device=device or "cpu")

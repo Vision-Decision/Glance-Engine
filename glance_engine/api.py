@@ -30,7 +30,7 @@ from glance_engine import checkpoints as C
 from glance_engine.questions import Answer, Box, Question, YesNo, make_answer, to_wire
 from glance_engine.x.model import is_x_engine
 
-_ID = re.compile(r"^[0-9a-f]{64}$")
+_ID = re.compile(r"^[0-9a-fA-F]{64}$")
 
 
 class Answers(list):
@@ -114,7 +114,7 @@ class Glance:
         from speed.decision_worker import ImageRef
 
         if isinstance(image, str) and _ID.match(image):
-            return self._sizes.get(image), ImageRef(bytes.fromhex(image))
+            return self._sizes.get(image.lower()), ImageRef(bytes.fromhex(image))
         return self._image(image)
 
     def add_image(self, image) -> str:
@@ -125,7 +125,7 @@ class Glance:
     def forget(self, image_id: str) -> None:
         self.worker.cache.entries.pop(("RGB", bytes.fromhex(image_id)), None)
         self.worker.cache.used = sum(size for _, size in self.worker.cache.entries.values())
-        self._sizes.pop(image_id, None)
+        self._sizes.pop(image_id.lower(), None)
 
     # ---------------------------------------------------------------------------------------- questions
     def ask(self, image, questions: Sequence[Question], *, cache: bool = True, direction: str | None = None) -> Answers:
@@ -151,6 +151,8 @@ class Glance:
         qs = [to_wire(q) for q in questions]
         if not qs:
             raise ValueError("ask at least one question")
+        if not images:
+            raise ValueError("ask about at least one image")
         if direction not in (None, "image_first") and self.family != "x":
             raise ValueError("reading directions other than image_first need a Glance-X model")
         if direction not in (None, "image_first"):

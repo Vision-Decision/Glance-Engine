@@ -51,6 +51,28 @@ def test_rejects_empty_and_unknown_inputs(glance, images):
         glance.ask(images[0], [])
     with pytest.raises(TypeError):
         glance.ask(42, [YesNo("Is it day?")])
+    with pytest.raises(ValueError, match="at least one image"):
+        glance.ask_each([], [YesNo("Is it day?")])
+
+
+def test_image_ids_are_case_insensitive(glance, images):
+    image_id = glance.add_image(images[0])
+    lower = glance.ask(image_id, QS[:1])
+    upper = glance.ask(image_id.upper(), QS[:1])  # the HTTP server accepts either case too
+    assert upper[0].p_present == pytest.approx(lower[0].p_present) and upper[0].box_px == lower[0].box_px
+    glance.forget(image_id.upper())
+    with pytest.raises(KeyError):
+        glance.ask(image_id, QS[:1])
+
+
+def test_tiny_rejects_weight_options_it_cannot_apply():
+    from glance_engine import Glance
+
+    with pytest.raises(ValueError, match="exact"):
+        Glance.from_pretrained("tiny", exact=True)
+    for model in ("tiny", "tiny-x"):
+        with pytest.raises(ValueError, match="fp8 and w12"):
+            Glance.from_pretrained(model, fp8=True)
 
 
 def test_temperatures_are_applied_only_when_calibrated(glance, images):
